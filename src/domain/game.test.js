@@ -154,6 +154,23 @@ describe("navigation", () => {
     expect(G.go(G.normState({}), -1)).toBeNull();
   });
 
+  it("Siguiente hides the next question on the public screen until it is revealed", () => {
+    let s = G.go(game(), 1).state;
+    expect(G.questionHidden(s)).toBe(true);
+    expect(G.pubState(s)).toMatchObject({ has: true, key: "b", q: "", qHidden: true });
+    expect(JSON.stringify(G.pubState(s))).not.toContain("Pregunta b");
+    s = G.revealQuestion(s).state;
+    expect(G.questionHidden(s)).toBe(false);
+    expect(G.pubState(s)).toMatchObject({ q: "Pregunta b", qHidden: false });
+    expect(G.revealQuestion(s)).toBeNull();
+  });
+
+  it("Anterior and jumpTo keep the question visible", () => {
+    const hidden = G.go(game(), 1).state;
+    expect(G.questionHidden(G.go(hidden, -1).state)).toBe(false);
+    expect(G.questionHidden(G.jumpTo(hidden, 2).state)).toBe(false);
+  });
+
   it("jumpTo goes to an index", () => {
     expect(G.jumpTo(game(), 2).state.idx).toBe(2);
     expect(G.jumpTo(game(), 3)).toBeNull();

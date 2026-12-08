@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-/* Host shortcuts: 1-8 reveal, X strike, A/B award, arrows navigate. Never while typing in a field. */
+/* Host shortcuts: 1-8 reveal, X strike, A/B award, arrows navigate (→ reveals a hidden question first). Never while typing in a field. */
 export function useGameKeys(enabled, actions) {
   const ref = useRef(actions);
   ref.current = actions;
@@ -14,7 +14,7 @@ export function useGameKeys(enabled, actions) {
       else if (k === "x") a.strike();
       else if (k === "a") a.award("A");
       else if (k === "b") a.award("B");
-      else if (k === "arrowright") a.go(1);
+      else if (k === "arrowright") a.next();
       else if (k === "arrowleft") a.go(-1);
     };
     document.addEventListener("keydown", onKey);
