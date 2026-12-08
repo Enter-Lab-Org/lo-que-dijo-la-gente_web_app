@@ -4,7 +4,7 @@ import PotPanel from "./PotPanel";
 import MultiplierSelector from "./MultiplierSelector";
 
 /* The host's card in the Juego tab: current question, answers, strikes, pot and navigation. */
-export default function HostPanel({ item, idx, total, round, roundState, pot, nameA, nameB, mult, actions, onGoto }) {
+export default function HostPanel({ item, idx, total, round, roundState, pot, nameA, nameB, mult, qHidden, actions, onGoto }) {
   return (
     <div className="card">
       <div className="h-top">
@@ -23,7 +23,9 @@ export default function HostPanel({ item, idx, total, round, roundState, pot, na
       <PotPanel pot={pot} nameA={nameA} nameB={nameB} disabled={!round || !!round.awardedTo || pot === 0} onAward={actions.award} />
       <div className="row">
         <button className="btn" id="prev" type="button" disabled={idx <= 0} onClick={() => actions.go(-1)}>← Anterior</button>
-        <button className="btn" id="next" type="button" disabled={idx >= total - 1} onClick={() => actions.go(1)}>Siguiente →</button>
+        {qHidden
+          ? <button className="btn gold" id="next" type="button" onClick={actions.revealQuestion}>Revelar pregunta</button>
+          : <button className="btn" id="next" type="button" disabled={idx >= total - 1} onClick={() => actions.go(1)}>Siguiente →</button>}
         <span className="grow" />
         <MultiplierSelector mult={mult} onChange={actions.setMult} />
       </div>

@@ -3,7 +3,7 @@ import { clone, nextRev, uid } from "./utils";
 
 /* Game state ("partida") as pure functions. Actions return { state, fx } or null when nothing changes. */
 
-export const defaults = () => ({ rev: 0, list: [], idx: 0, rounds: {}, scoreA: 0, scoreB: 0, nameA: TEAM_FALLBACK.A, nameB: TEAM_FALLBACK.B, mult: 1, sound: true, fx: null });
+export const defaults = () => ({ rev: 0, list: [], idx: 0, rounds: {}, scoreA: 0, scoreB: 0, nameA: TEAM_FALLBACK.A, nameB: TEAM_FALLBACK.B, mult: 1, sound: true, fx: null, hiddenQ: null });
 
 export function normState(input) {
   const s = Object.assign(defaults(), input && typeof input === "object" ? clone(input) : {});
@@ -16,6 +16,8 @@ export function normState(input) {
 
 export const currentItem = (s) => s.list[s.idx] || null;
 export const inList = (s, id) => s.list.some((x) => x.id === id);
+// After "Siguiente" the new question stays off the public screen until the host reveals it.
+export const questionHidden = (s) => { const it = currentItem(s); return !!it && s.hiddenQ === it.id; };
 
 // Round of a question, normalized. Revealed answers that no longer exist are dropped.
 export function roundOf(s, it = currentItem(s)) {
@@ -50,9 +52,9 @@ export function roundState(s) {
 
 /* The only data the public screen ever gets: hidden answers are reduced to a count (n). */
 export function pubState(s) {
-  const it = currentItem(s), r = roundOf(s);
+  const it = currentItem(s), r = roundOf(s), qHidden = questionHidden(s);
   return {
-    rev: s.rev, has: !!it, key: it ? it.id : "", q: it ? it.q : "", n: it ? it.answers.length : 0,
+    rev: s.rev, has: !!it, key: it ? it.id : "", q: it && !qHidden ? it.q : "", qHidden, n: it ? it.answers.length : 0,
     open: it ? r.revealed.map((i) => ({ i, text: it.answers[i].text, pts: it.answers[i].pts })) : [],
     strikes: r ? r.strikes : 0, status: statusText(s),
     nameA: s.nameA, nameB: s.nameB, scoreA: s.scoreA, scoreB: s.scoreB,
@@ -107,8 +109,10 @@ export const revealAll = (s) => onRound(s, (_n, r, it) => {
 export function go(s, d) {
   const n = Math.min(Math.max(s.idx + d, 0), s.list.length - 1);
   if (n === s.idx || n < 0) return null;
-  return change(s, (next) => { next.idx = n; });
+  return change(s, (next) => { next.idx = n; next.hiddenQ = d > 0 ? next.list[n].id : null; });
 }
+
+export const revealQuestion = (s) => (questionHidden(s) ? change(s, (next) => { next.hiddenQ = null; }) : null);
 
 export const jumpTo = (s, i) => (i >= 0 && i < s.list.length ? change(s, (next) => { next.idx = i; }) : null);
 

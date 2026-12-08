@@ -123,10 +123,34 @@ describe("Console · conducting a round", () => {
     await user.click(next);
     expect(document.getElementById("hRound")).toHaveTextContent("Pregunta 2 de 3");
     expect(within(monitor()).getByText("Pregunta 2 de 3")).toBeInTheDocument();
-    await user.click(next);
-    expect(next).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Revelar pregunta" }));
+    const next2 = screen.getByRole("button", { name: "Siguiente →" });
+    await user.click(next2);
+    await user.click(screen.getByRole("button", { name: "Revelar pregunta" }));
+    expect(screen.getByRole("button", { name: "Siguiente →" })).toBeDisabled();
     await user.click(prev); await user.click(prev);
     expect(screen.getByRole("button", { name: "Ocultar respuesta 1" })).toBeInTheDocument();
+  });
+
+  it("Siguiente hides the question on the public screen until Revelar pregunta", async () => {
+    const { user, bus } = setup();
+    await user.click(screen.getByRole("button", { name: "Siguiente →" }));
+    expect(lastPub(bus)).toMatchObject({ idx: 1, q: "", qHidden: true });
+    expect(document.getElementById("hQ").textContent).not.toBe("");
+    await user.click(screen.getByRole("button", { name: "Revelar pregunta" }));
+    expect(lastPub(bus)).toMatchObject({ idx: 1, qHidden: false });
+    expect(lastPub(bus).q).not.toBe("");
+    expect(screen.getByRole("button", { name: "Siguiente →" })).toBeInTheDocument();
+  });
+
+  it("ArrowRight reveals a hidden question before moving on", async () => {
+    const { user, bus } = setup();
+    await user.keyboard("{ArrowRight}");
+    expect(lastPub(bus)).toMatchObject({ idx: 1, qHidden: true });
+    await user.keyboard("{ArrowRight}");
+    expect(lastPub(bus)).toMatchObject({ idx: 1, qHidden: false });
+    await user.keyboard("{ArrowRight}");
+    expect(lastPub(bus)).toMatchObject({ idx: 2, qHidden: true });
   });
 
   it("team names update the public screen while typing (300 ms) and fall back when empty", () => {

@@ -1,4 +1,4 @@
-import { currentItem, pot, roundOf, roundState } from "../domain/game";
+import { currentItem, pot, questionHidden, roundOf, roundState } from "../domain/game";
 import HostPanel from "../components/console/HostPanel";
 import TeamsPanel from "../components/console/TeamsPanel";
 import Playlist from "../components/console/Playlist";
@@ -12,7 +12,7 @@ export default function GameTab({ game, theme, onGoto }) {
     <div className="g-grid">
       <div className="g-col">
         <HostPanel item={item} idx={s.idx} total={s.list.length} round={roundOf(s)} roundState={roundState(s)} pot={pot(s)}
-          nameA={s.nameA} nameB={s.nameB} mult={s.mult} actions={actions} onGoto={onGoto} />
+          nameA={s.nameA} nameB={s.nameB} mult={s.mult} qHidden={questionHidden(s)} actions={actions} onGoto={onGoto} />
         <TeamsPanel nameA={s.nameA} nameB={s.nameB} scoreA={s.scoreA} scoreB={s.scoreB} sound={s.sound}
           onName={actions.setName} onScore={actions.setScore} onToggleSound={actions.toggleSound} onReset={actions.resetScores} />
       </div>

@@ -35,6 +35,9 @@ export function useGame({ storage, bus, initial }) {
     award: (t) => run(G.award, t),
     revealAll: () => run(G.revealAll),
     go: (d) => run(G.go, d),
+    revealQuestion: () => run(G.revealQuestion),
+    // Same as the host's button: reveal a hidden question first, then move on.
+    next: () => (G.questionHidden(ref.current) ? run(G.revealQuestion) : run(G.go, 1)),
     jumpTo: (i) => run(G.jumpTo, i),
     moveItem: (i, d) => run(G.moveItem, i, d),
     removeFromGame: (id) => run(G.removeFromGame, id),

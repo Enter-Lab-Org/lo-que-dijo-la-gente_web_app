@@ -13,7 +13,7 @@ import KeyboardHint from "./KeyboardHint";
 import { NativeProjectorPanel, WebProjectorPanel } from "./ProjectorPanel";
 import { question } from "../../test/fixtures";
 
-const fnActions = () => ({ toggleReveal: vi.fn(), strike: vi.fn(), setStrikes: vi.fn(), award: vi.fn(), revealAll: vi.fn(), go: vi.fn(), setMult: vi.fn() });
+const fnActions = () => ({ toggleReveal: vi.fn(), strike: vi.fn(), setStrikes: vi.fn(), award: vi.fn(), revealAll: vi.fn(), go: vi.fn(), revealQuestion: vi.fn(), setMult: vi.fn() });
 const open = { revealed: [], free: [], strikes: 0, awardedTo: null };
 
 describe("ConsoleHeader / Tabs", () => {
@@ -41,6 +41,16 @@ describe("HostPanel", () => {
     expect(actions.go).toHaveBeenCalledWith(1);
     await user.click(screen.getByRole("button", { name: "Mostrar todas" }));
     expect(actions.revealAll).toHaveBeenCalled();
+  });
+
+  it("swaps Siguiente for Revelar pregunta while the question is hidden", async () => {
+    const actions = fnActions(), user = userEvent.setup();
+    render(<HostPanel item={question("a", [["Uno", 10]])} idx={1} total={3} round={open} roundState={{ text: "Ronda abierta", tone: "" }}
+      pot={0} nameA="A" nameB="B" mult={1} qHidden actions={actions} onGoto={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Siguiente →" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Revelar pregunta" }));
+    expect(actions.revealQuestion).toHaveBeenCalled();
+    expect(actions.go).not.toHaveBeenCalled();
   });
 
   it("shows the empty state with a link to the bank", async () => {
@@ -134,7 +144,7 @@ describe("Playlist", () => {
 describe("KeyboardHint", () => {
   it("lists the shortcuts", () => {
     render(<KeyboardHint />);
-    expect(screen.getByText(/revelan/)).toHaveTextContent("Teclado: 1–8 revelan · X strike · A / B dan los puntos · ← → cambian de pregunta.");
+    expect(screen.getByText(/revelan/)).toHaveTextContent("Teclado: 1–8 revelan · X strike · A / B dan los puntos · ← → cambian de pregunta (→ primero revela la pregunta oculta).");
   });
 });
 
